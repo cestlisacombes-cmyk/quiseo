@@ -1,0 +1,93 @@
+.visionneuse {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  background: var(--fond-bas);
+  color: var(--texte);
+}
+
+.visionneuse[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.visionneuse header {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: max(20px, env(safe-area-inset-top)) 28px 16px;
+  font-weight: 600;
+}
+
+.visionneuse .vue {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  padding: 0 16px;
+}
+
+.visionneuse .vue img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.visionneuse .avant,
+.visionneuse .apres {
+  position: absolute;
+  top: calc(50% - 28px);
+}
+
+.visionneuse .avant {
+  left: 28px;
+}
+
+.visionneuse .apres {
+  right: 28px;
+}
+
+.visionneuse footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  padding: 18px 16px calc(22px + env(safe-area-inset-bottom));
+}
+
+.visionneuse footer > * {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 18px;
+  border: 2px solid var(--bord);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--texte);
+  font: 600 16px var(--corps);
+  text-decoration: none;
+}
+
+.visionneuse footer > *:hover {
+  border-color: var(--anis);
+}
+
+.visionneuse footer .danger {
+  border-color: #ff5f57;
+  background: #ff5f57;
+  color: #1c0b0a;
+}
+
+.visionneuse svg {
+  flex: none;
+}
+
+@media (max-width: 420px) {
+  .visionneuse footer > * {
+    padding: 0 13px;
+    font-size: 15px;
+  }
+}

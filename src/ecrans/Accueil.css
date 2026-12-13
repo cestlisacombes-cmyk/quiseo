@@ -1,0 +1,138 @@
+.accueil {
+  display: grid;
+  grid-template: auto 1fr / 1.1fr 1fr;
+  gap: 0 4vw;
+  height: 100dvh;
+  min-height: 620px;
+  padding: 40px clamp(24px, 6vw, 110px) 28px 56px;
+}
+
+.accueil .logo {
+  grid-column: 1 / -1;
+}
+
+.kiceo {
+  min-width: 0;
+  min-height: 0;
+  /* Kicéo profite de toute la marge de gauche, il peut être plus grand. */
+  margin-left: -56px;
+  text-align: center;
+  background: radial-gradient(ellipse at 50% 55%, rgb(178 207 69 / 0.16), transparent 62%);
+}
+
+.menu {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(8px, 1.7dvh, 16px);
+}
+
+.emojis {
+  font-size: 56px;
+  line-height: 1;
+}
+
+.carte {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  width: 100%;
+  padding: clamp(6px, 1.5dvh, 16px) 20px;
+  border: 2px solid var(--bord);
+  border-radius: 26px;
+  background: var(--surface);
+  text-align: left;
+  transition: transform 0.15s;
+}
+
+.carte:hover:not(:disabled) {
+  transform: scale(1.015);
+  border-color: var(--anis);
+}
+
+.carte:disabled > :not(.bientot) {
+  opacity: 0.55;
+}
+
+.carte.principale {
+  border-color: var(--anis);
+  background: var(--anis);
+  color: var(--texte-sur-anis);
+}
+
+.carte .icone {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  flex: none;
+  border-radius: 50%;
+  background: rgb(178 207 69 / 0.16);
+  color: var(--anis);
+}
+
+.carte.principale .icone {
+  background: var(--texte-sur-anis);
+}
+
+.carte .titre {
+  display: block;
+  font: 600 28px/1.2 var(--titre);
+}
+
+.carte .sous-titre {
+  color: var(--texte-doux);
+}
+
+.carte.principale .sous-titre {
+  color: inherit;
+}
+
+.bientot {
+  margin-left: auto;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgb(178 207 69 / 0.16);
+  color: var(--anis);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.base {
+  min-height: 1.45em;
+  color: var(--texte-doux);
+  font-size: 15px;
+}
+
+/* Sur un petit écran d'ordi, on garde la place pour les boutons. */
+@media (max-height: 800px) {
+  .emojis {
+    display: none;
+  }
+}
+
+@media (max-width: 820px) {
+  .accueil {
+    grid-template: auto minmax(260px, 40dvh) auto / 1fr;
+    gap: 12px;
+    height: auto;
+    padding: 24px 20px;
+  }
+
+  .kiceo {
+    margin-left: 0;
+  }
+
+  .emojis {
+    display: none;
+  }
+
+  .carte .titre {
+    font-size: 23px;
+  }
+
+  .carte .icone {
+    width: 48px;
+    height: 48px;
+  }
+}

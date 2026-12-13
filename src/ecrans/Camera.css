@@ -1,0 +1,171 @@
+.camera {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: var(--fond-bas);
+}
+
+.camera video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.camera video.miroir {
+  transform: scaleX(-1);
+}
+
+.camera > header {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+  padding: max(24px, env(safe-area-inset-top)) 28px 0;
+}
+
+.direct {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.direct::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  flex: none;
+  border-radius: 50%;
+  background: #ff5f57;
+}
+
+.actions {
+  display: flex;
+  gap: 18px;
+  margin-left: auto;
+}
+
+.actions button {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 13px;
+  font-weight: 600;
+  text-shadow: 0 1px 4px rgb(0 0 0 / 0.8);
+}
+
+.actions .ouvert .bouton-rond {
+  border-color: var(--anis);
+  background: var(--anis);
+  color: var(--texte-sur-anis);
+}
+
+.actions button:disabled {
+  opacity: 0.5;
+}
+
+.visage {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border: 4px solid var(--anis);
+  border-radius: 22px;
+  box-shadow: 0 0 18px rgb(178 207 69 / 0.45);
+}
+
+.visage.inconnu {
+  border: 3px dashed rgb(238 243 220 / 0.75);
+  box-shadow: none;
+}
+
+.etiquette {
+  position: absolute;
+  bottom: calc(100% + 7px);
+  left: -4px;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 5px 14px;
+  border-radius: 14px;
+  background: var(--anis);
+  color: var(--texte-sur-anis);
+  font: 600 19px/1.3 var(--titre);
+  white-space: nowrap;
+}
+
+.etiquette.dessous {
+  top: calc(100% + 7px);
+  bottom: auto;
+}
+
+.etiquette small {
+  font: 700 14px var(--corps);
+}
+
+.inconnu .etiquette {
+  background: #c5cbb3;
+  font-size: 16px;
+}
+
+.camera .message {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 20px;
+  padding: 24px;
+  font-size: 20px;
+  font-weight: 600;
+  text-align: center;
+  pointer-events: none;
+}
+
+.camera .message button {
+  pointer-events: auto;
+}
+
+.astuce {
+  position: absolute;
+  bottom: calc(132px + env(safe-area-inset-bottom));
+  left: 50%;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  border-radius: 22px;
+  text-align: center;
+  transform: translateX(-50%);
+}
+
+.reglage {
+  position: absolute;
+  bottom: 132px;
+  left: 28px;
+  display: grid;
+}
+
+@media (max-width: 600px) {
+  .camera > header {
+    gap: 10px;
+    padding-inline: 14px;
+  }
+
+  .direct {
+    padding: 8px 12px;
+    font-size: 13px;
+  }
+
+  .actions {
+    gap: 10px;
+  }
+
+  .actions .bouton-rond {
+    width: 48px;
+    height: 48px;
+  }
+}

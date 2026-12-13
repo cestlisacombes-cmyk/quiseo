@@ -1,0 +1,104 @@
+:root {
+  color-scheme: dark;
+  --fond-haut: #3a4130;
+  --fond-bas: #22271b;
+  --surface: #2f3624;
+  --surface-haute: #3b4430;
+  --anis: #b2cf45;
+  --anis-fonce: #8fae2c;
+  --olive: #68714f;
+  --texte: #eef3dc;
+  --texte-doux: rgb(238 243 220 / 0.68);
+  --texte-sur-anis: #1f2612;
+  --bord: rgb(178 207 69 / 0.4);
+  --titre: Fredoka, system-ui, sans-serif;
+  --corps: Nunito, system-ui, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--fond-bas);
+  color: var(--texte);
+  font: 400 16px/1.45 var(--corps);
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+h1,
+h2 {
+  font-family: var(--titre);
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 3px solid var(--texte);
+  outline-offset: 3px;
+}
+
+.ecran {
+  position: relative;
+  min-height: 100dvh;
+  background: radial-gradient(ellipse at 50% 45%, var(--fond-haut), var(--fond-bas) 75%);
+}
+
+.bouton-rond {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  flex: none;
+  border: 2px solid var(--bord);
+  border-radius: 50%;
+  background: rgb(31 38 18 / 0.85);
+}
+
+.bouton-rond:hover:not(:disabled) {
+  border-color: var(--anis);
+}
+
+.pastille {
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: rgb(31 38 18 / 0.82);
+  font-weight: 600;
+}
+
+.bouton-anis {
+  min-height: 48px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--anis);
+  color: var(--texte-sur-anis);
+  font: 600 18px var(--titre);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

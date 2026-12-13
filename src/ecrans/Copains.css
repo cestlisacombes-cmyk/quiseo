@@ -1,0 +1,72 @@
+.copains {
+  height: 100dvh;
+  overflow: hidden;
+  text-align: center;
+}
+
+.copains .retour {
+  position: absolute;
+  z-index: 1;
+  top: 32px;
+  left: 32px;
+}
+
+.copains h1 {
+  font-size: clamp(44px, 8vw, 72px);
+}
+
+.generique {
+  animation: defile linear infinite;
+}
+
+.presente {
+  margin-bottom: 10px;
+  color: var(--anis);
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.generique ul {
+  margin: 0;
+  padding: 48px 0 0;
+  list-style: none;
+}
+
+.generique li {
+  margin-bottom: 48px;
+}
+
+.generique h2 {
+  font-size: 48px;
+}
+
+.generique li p {
+  max-width: 34ch;
+  margin: 4px auto 0;
+  padding-inline: 16px;
+  font-size: 18px;
+  text-wrap: balance;
+  color: var(--anis);
+  font-weight: 600;
+}
+
+@keyframes defile {
+  from {
+    transform: translateY(100dvh);
+  }
+  to {
+    transform: translateY(-100%);
+  }
+}
+
+/* Sans animation, on fait défiler la liste soi-même. */
+@media (prefers-reduced-motion: reduce) {
+  .copains {
+    overflow-y: auto;
+  }
+
+  .generique {
+    padding-top: 120px;
+  }
+}

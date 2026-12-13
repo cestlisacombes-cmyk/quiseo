@@ -1,0 +1,114 @@
+.chargement {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.mot {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  color: var(--anis);
+  font: 600 clamp(64px, 17vw, 190px) / 1 var(--titre);
+  letter-spacing: 0.01em;
+  text-shadow:
+    0 0.04em 0 var(--anis-fonce),
+    0 0.12em 0.25em rgb(0 0 0 / 0.35);
+}
+
+.lettre {
+  opacity: 0;
+  transform-origin: 50% 100%;
+}
+
+.lance .lettre {
+  opacity: 1;
+  animation: lettre 0.62s cubic-bezier(0.2, 0.9, 0.3, 1.25) backwards;
+  animation-delay: calc(var(--i) * 0.13s);
+}
+
+@keyframes lettre {
+  0% {
+    opacity: 0;
+    transform: translateY(0.5em) scale(0.55, 1.7);
+  }
+  45% {
+    opacity: 1;
+    transform: translateY(-0.08em) scale(0.85, 1.22);
+  }
+  70% {
+    transform: translateY(0) scale(1.18, 0.82);
+  }
+  85% {
+    transform: scale(0.96, 1.05);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+.place-o {
+  width: 0.6em;
+  height: 0.56em;
+  margin-left: 0.24em;
+}
+
+.mot canvas {
+  position: absolute;
+  pointer-events: none;
+}
+
+.attente {
+  position: absolute;
+  inset: auto 0 max(9dvh, 32px);
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  opacity: 0;
+  color: var(--texte-doux);
+  font-weight: 600;
+}
+
+.lance .attente {
+  opacity: 1;
+  animation: apparait 0.4s 2.6s backwards;
+}
+
+.points {
+  display: flex;
+  gap: 9px;
+}
+
+.points i {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--anis);
+  animation: point 1s ease-in-out infinite;
+}
+
+.points i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.points i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes apparait {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes point {
+  0%,
+  100% {
+    transform: none;
+    opacity: 0.5;
+  }
+  50% {
+    transform: translateY(-6px);
+    opacity: 1;
+  }
+}

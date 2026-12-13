@@ -1,0 +1,227 @@
+import { ArrowLeft, Gamepad2, Hand } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { prenomDessous, type Cadre } from '../camera/cadres'
+import { chargerDetecteur, trouverVisages } from '../camera/detection'
+import { tete, versEcran } from '../camera/geometrie'
+import { AGRANDISSEMENT, chargerReconnaissance, INCONNU } from '../camera/reconnaissance'
+import { Suivi } from '../camera/suivi'
+import { useCamera } from '../camera/useCamera'
+import { prenom } from '../copains'
+import Gestes from '../gestes/Gestes'
+import PanneauGestes from '../gestes/PanneauGestes'
+import AppareilPhoto from '../photos/AppareilPhoto'
+import { useReglage } from '../reglages'
+import './Camera.css'
+
+/** Temps entre deux calculs d'empreintes. */
+const RECONNAITRE_MS = 400
+/** Au-delà, un visage est considéré comme perdu de vue. */
+const VISIBLE_MS = 150
+
+const REGLAGE = new URLSearchParams(location.search).has('reglage')
+
+type EtatReconnaissance = 'chargement' | 'active' | 'absente' | 'erreur'
+
+const ASTUCES: Record<EtatReconnaissance, string> = {
+  chargement: 'Kicéo cherche ses lunettes...',
+  active: '',
+  absente: 'Kicéo ne connaît encore personne, il manque les fichiers du Drive dans public/modeles',
+  erreur: "La reconnaissance n'a pas réussi à se lancer",
+}
+
+function Visage({ boite, texte, inconnu, score }: Cadre) {
+  const { x, y, l, h } = boite
+  return (
+    <div
+      className={`visage ${inconnu ? 'inconnu' : ''}`}
+      style={{ transform: `translate(${x}px, ${y}px)`, width: l, height: h }}
+    >
+      {texte && (
+        <span className={`etiquette ${prenomDessous(boite) ? 'dessous' : ''}`}>
+          {texte}
+          {inconnu && <small>?</small>}
+          {REGLAGE && score !== undefined && <small>{score.toFixed(2)}</small>}
+        </span>
+      )}
+    </div>
+  )
+}
+
+export default function Camera({ onRetour }: { onRetour: () => void }) {
+  const { videoRef, etat, reessayer, retourner, miroir } = useCamera()
+  const [cadres, setCadres] = useState<Cadre[]>([])
+  const [erreurDetection, setErreurDetection] = useState(false)
+  const [reconnaissance, setReconnaissance] = useState<EtatReconnaissance>('chargement')
+  const [agrandissement, setAgrandissement] = useState(AGRANDISSEMENT)
+  const agrandissementRef = useRef(AGRANDISSEMENT)
+  const [peace, setPeace] = useReglage('peace')
+  const [six7, setSix7] = useReglage('67')
+  const [kiceoPhoto, setKiceoPhoto] = useReglage('kiceo-photo')
+  const kiceoRef = useRef<HTMLCanvasElement>(null)
+  const [panneau, setPanneau] = useState(false)
+  const active = etat.nom === 'active'
+
+  useEffect(() => {
+    if (!active) return
+    const video = videoRef.current!
+    const suivi = new Suivi()
+    let annule = false
+    // Sans reconnaissance, tout le monde est inconnu.
+    let tousInconnus = false
+    let image = 0
+
+    const detecter = async () => {
+      const detecteur = await chargerDetecteur()
+      let derniere = -1
+      const boucle = () => {
+        if (annule) return
+        image = requestAnimationFrame(boucle)
+        if (video.currentTime === derniere || !video.videoWidth) return
+        derniere = video.currentTime
+        suivi.avancer(trouverVisages(detecteur, video), performance.now())
+        const taille = { l: video.videoWidth, h: video.videoHeight }
+        const ecran = { l: video.clientWidth, h: video.clientHeight }
+        setCadres(
+          suivi.pistes.map((p) => {
+            const inconnu = tousInconnus || p.nom === INCONNU
+            return {
+              id: p.id,
+              boite: versEcran(tete(p.affichee), taille, ecran, miroir),
+              texte: inconnu ? INCONNU : p.nom && prenom(p.nom),
+              inconnu,
+              score: p.votes.at(-1)?.score,
+            }
+          }),
+        )
+      }
+      boucle()
+    }
+
+    const reconnaitre = async () => {
+      const r = await chargerReconnaissance()
+      if (annule) return
+      tousInconnus = !r
+      setReconnaissance(r ? 'active' : 'absente')
+      while (r && !annule) {
+        const debut = performance.now()
+        // On saute les visages perdus, leur boîte ne correspond plus à l'image.
+        const visages = suivi.pistes
+          .filter((p) => debut - p.vuLe < VISIBLE_MS)
+          .map((p) => ({
+            id: p.id,
+            entree: r.decouper(video, p.boite, agrandissementRef.current),
+          }))
+        for (const { id, entree } of visages) suivi.voter(id, await r.reconnaitre(entree))
+        const reste = RECONNAITRE_MS - (performance.now() - debut)
+        await new Promise((suite) => setTimeout(suite, Math.max(50, reste)))
+      }
+    }
+
+    detecter().catch((e) => {
+      console.error('Détection', e)
+      if (!annule) setErreurDetection(true)
+    })
+    reconnaitre().catch((e) => {
+      console.error('Reconnaissance', e)
+      tousInconnus = true
+      if (!annule) setReconnaissance('erreur')
+    })
+
+    return () => {
+      annule = true
+      cancelAnimationFrame(image)
+      setCadres([])
+    }
+  }, [active, miroir, videoRef])
+
+  const reconnus = cadres.filter((c) => c.texte && !c.inconnu).length
+  const astuce = erreurDetection ? "La détection des visages n'a pas démarré" : ASTUCES[reconnaissance]
+
+  return (
+    <main className="camera">
+      <video ref={videoRef} className={miroir ? 'miroir' : ''} playsInline muted />
+      {cadres.map((c) => (
+        <Visage key={c.id} {...c} />
+      ))}
+
+      <header>
+        <button type="button" className="bouton-rond" onClick={onRetour} aria-label="Retour">
+          <ArrowLeft />
+        </button>
+        {active && (
+          <p className="pastille direct">
+            En direct · {reconnus} {reconnus > 1 ? 'copains reconnus' : 'copain reconnu'}
+          </p>
+        )}
+        <div className="actions">
+          <button
+            type="button"
+            className={panneau ? 'ouvert' : ''}
+            onClick={() => setPanneau(!panneau)}
+            aria-expanded={panneau}
+            aria-controls="panneau-gestes"
+          >
+            <span className="bouton-rond">
+              <Hand aria-hidden="true" />
+            </span>
+            Gestes
+          </button>
+          <button type="button" disabled title="Bientôt">
+            <span className="bouton-rond">
+              <Gamepad2 aria-hidden="true" />
+            </span>
+            Mini-jeux
+          </button>
+        </div>
+      </header>
+
+      {etat.nom === 'ouverture' && <p className="message">Autorise la caméra pour commencer</p>}
+      {etat.nom === 'erreur' && (
+        <div className="message" role="alert">
+          <p>{etat.message}</p>
+          <button type="button" className="bouton-anis" onClick={reessayer}>
+            Réessayer
+          </button>
+        </div>
+      )}
+      {active && (peace || six7) && (
+        <Gestes videoRef={videoRef} actifs={{ peace, '67': six7 }} kiceoRef={kiceoRef} />
+      )}
+      <AppareilPhoto
+        videoRef={videoRef}
+        active={active}
+        miroir={miroir}
+        cadres={cadres}
+        kiceoRef={kiceoPhoto ? kiceoRef : undefined}
+        onRetourner={etat.nom === 'active' && etat.reversible ? retourner : undefined}
+      />
+      {panneau && (
+        <PanneauGestes
+          peace={peace}
+          onPeace={setPeace}
+          six7={six7}
+          onSix7={setSix7}
+          kiceoPhoto={kiceoPhoto}
+          onKiceoPhoto={setKiceoPhoto}
+        />
+      )}
+      {active && astuce && <p className="pastille astuce">{astuce}</p>}
+      {REGLAGE && (
+        <label className="pastille reglage">
+          Agrandissement {agrandissement.toFixed(2)}
+          <input
+            type="range"
+            min="1"
+            max="1.3"
+            step="0.05"
+            value={agrandissement}
+            onChange={(e) => {
+              agrandissementRef.current = e.target.valueAsNumber
+              setAgrandissement(e.target.valueAsNumber)
+            }}
+          />
+        </label>
+      )}
+    </main>
+  )
+}
