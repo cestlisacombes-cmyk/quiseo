@@ -42,13 +42,17 @@ On voit les cadres et les prénoms dessus, et on les retrouve toutes dans la Gal
 
 ## Les gestes
 
-Quand quelqu'un fait ✌️ devant la caméra pendant une petite demi-seconde, on entend notre son et Kicéo arrive en bas à droite. Il reste tant qu'on garde la pose. Pour relancer le son, il faut baisser la main puis recommencer.
+Le ✌️ se fait d'une main et il faut le tenir une petite demi-seconde. On entend notre son et Kicéo arrive en bas à droite. Il reste tant qu'on garde la pose.
 
-Pour le 67, il faut mettre les deux mains devant soi et les monter et descendre chacune son tour. Kicéo fait le 67 aussi, tant qu'on continue. Les réglages de la détection sont en haut de `src/gestes/six7.ts`.
+Pour le 67, il faut monter et descendre les deux mains chacune son tour devant soi. Kicéo fait le 67 aussi, tant qu'on continue.
 
-Si on prend une photo à ce moment-là, Kicéo est dessus. Le bouton Gestes permet de l'enlever des photos, ou de couper un geste complètement.
+Pour le scuba, il faut se pincer le nez d'une main et faire des vagues avec l'autre bras. La musique se lance pour toute sa durée, avec une bannière qui dit qui l'a lancé si la personne est reconnue. On peut couper la musique en touchant "Scuba en cours".
 
-Le son du ✌️ est dans `public/sons/sonchipigang.wav`. Pour le changer, il suffit de remplacer le fichier.
+Si Kicéo est à l'écran quand on prend une photo, il est dessus. Le bouton Gestes permet de l'enlever des photos, ou de couper un geste.
+
+Le 67 et le scuba utilisent la position du corps, le ✌️ celle des mains. Les réglages sont en haut de `src/gestes/six7.ts` et `src/gestes/scuba.ts`. Avec `?reglage` dans l'adresse, on voit les chiffres du 67 en direct.
+
+Les sons sont dans `public/sons`. Pour en changer un, il suffit de remplacer le fichier en gardant son nom.
 
 ## Ajouter un copain au générique
 
@@ -61,8 +65,8 @@ Les prénoms et les phrases sont dans `src/copains.ts`. Le nom à gauche doit ê
 - [x] Code de la reconnaissance, à régler avec les vrais fichiers
 - [x] Générique des copains
 - [x] Appareil photo avec retardateur et galerie
-- [x] Le signe du gang et le 67
-- [ ] Les autres gestes, comme le scuba
+- [x] Le signe du gang, le 67 et le scuba
+- [ ] Les autres gestes, comme le coucou et le coeur
 - [ ] Mini-jeux, en commençant par le morpion
 - [ ] Écran du score
 - [ ] Installation sur téléphone et mise en ligne

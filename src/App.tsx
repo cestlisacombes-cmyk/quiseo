@@ -7,9 +7,10 @@ import Chargement from './ecrans/Chargement'
 import Copains from './ecrans/Copains'
 import Galerie from './ecrans/Galerie'
 import Ouverture from './ecrans/Ouverture'
+import { chargerCorps } from './gestes/corps'
 import { chargerGestes } from './gestes/detection'
 import { chargerKiceo } from './kiceo/modele'
-import { preparerChipiGang } from './sons/chipiGang'
+import { preparerSons } from './sons/effets'
 import { debloquerSon } from './sons/notes'
 
 type Ecran =
@@ -28,9 +29,14 @@ export default function App() {
   const accueil = () => setEcran({ nom: 'accueil' })
 
   const commencer = async () => {
-    const pret = Promise.allSettled([chargerDetecteur(), chargerReconnaissance(), chargerGestes()])
+    const pret = Promise.allSettled([
+      chargerDetecteur(),
+      chargerReconnaissance(),
+      chargerGestes(),
+      chargerCorps(),
+    ])
     await debloquerSon()
-    preparerChipiGang()
+    preparerSons()
     setEcran({ nom: 'chargement', vers: 'camera', pret, texte: 'Kicéo réveille la caméra...' })
   }
 

@@ -1,8 +1,8 @@
 import { ArrowLeft, Gamepad2, Hand } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { prenomDessous, type Cadre } from '../camera/cadres'
 import { chargerDetecteur, trouverVisages } from '../camera/detection'
-import { tete, versEcran } from '../camera/geometrie'
+import { tete, versEcran, type Boite } from '../camera/geometrie'
 import { AGRANDISSEMENT, chargerReconnaissance, INCONNU } from '../camera/reconnaissance'
 import { Suivi } from '../camera/suivi'
 import { useCamera } from '../camera/useCamera'
@@ -56,8 +56,19 @@ export default function Camera({ onRetour }: { onRetour: () => void }) {
   const agrandissementRef = useRef(AGRANDISSEMENT)
   const [peace, setPeace] = useReglage('peace')
   const [six7, setSix7] = useReglage('67')
+  const [scuba, setScuba] = useReglage('scuba')
   const [kiceoPhoto, setKiceoPhoto] = useReglage('kiceo-photo')
   const kiceoRef = useRef<HTMLCanvasElement>(null)
+  const suiviRef = useRef<Suivi>(null)
+
+  // Le visage qui contient ce nez, ou à défaut le plus proche, s'il n'est pas trop loin.
+  const nomDe = useCallback(({ x, y }: { x: number; y: number }) => {
+    const ecart = (b: Boite) => Math.hypot(b.x + b.l / 2 - x, b.y + b.h / 2 - y) / b.l
+    const [piste] = (suiviRef.current?.pistes ?? [])
+      .filter((p) => p.nom && p.nom !== INCONNU && ecart(p.boite) < 0.9)
+      .sort((a, b) => ecart(a.boite) - ecart(b.boite))
+    return piste ? prenom(piste.nom!) : null
+  }, [])
   const [panneau, setPanneau] = useState(false)
   const active = etat.nom === 'active'
 
@@ -65,6 +76,7 @@ export default function Camera({ onRetour }: { onRetour: () => void }) {
     if (!active) return
     const video = videoRef.current!
     const suivi = new Suivi()
+    suiviRef.current = suivi
     let annule = false
     // Sans reconnaissance, tout le monde est inconnu.
     let tousInconnus = false
@@ -184,8 +196,13 @@ export default function Camera({ onRetour }: { onRetour: () => void }) {
           </button>
         </div>
       )}
-      {active && (peace || six7) && (
-        <Gestes videoRef={videoRef} actifs={{ peace, '67': six7 }} kiceoRef={kiceoRef} />
+      {active && (peace || six7 || scuba) && (
+        <Gestes
+          videoRef={videoRef}
+          actifs={{ peace, '67': six7, scuba }}
+          kiceoRef={kiceoRef}
+          nomDe={nomDe}
+        />
       )}
       <AppareilPhoto
         videoRef={videoRef}
@@ -201,6 +218,8 @@ export default function Camera({ onRetour }: { onRetour: () => void }) {
           onPeace={setPeace}
           six7={six7}
           onSix7={setSix7}
+          scuba={scuba}
+          onScuba={setScuba}
           kiceoPhoto={kiceoPhoto}
           onKiceoPhoto={setKiceoPhoto}
         />
