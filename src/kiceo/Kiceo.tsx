@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
+import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js'
 import { chargerKiceo, type Animation } from './modele'
 import { creerScene } from './scene'
 
@@ -16,15 +17,22 @@ type Props = {
   fixe?: boolean
   /** Arrête de le dessiner quand il n'est pas visible. */
   enPause?: boolean
+  /** Pour suivre une musique, le moment de l'animation où il doit être, en secondes. */
+  horloge?: () => number | null
 }
 
 type Commandes = { jouer: (nom: Animation) => void; animer: (oui: boolean) => void }
 
 /** Kicéo en 3D, qui joue une animation en boucle. On le fait tourner à la souris ou au doigt. */
-export default function Kiceo({ animation, className, fixe = false, enPause = false }: Props) {
+export default function Kiceo(props: Props) {
+  const { animation, className, fixe = false, enPause = false, horloge } = props
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const [commandes, setCommandes] = useState<Commandes | null>(null)
   const [erreur, setErreur] = useState(false)
+  const horlogeRef = useRef(horloge)
+  useEffect(() => {
+    horlogeRef.current = horloge
+  })
 
   useEffect(() => {
     const canvas = canvasRef.current!
@@ -65,8 +73,10 @@ export default function Kiceo({ animation, className, fixe = false, enPause = fa
     chargerKiceo()
       .then((gltf) => {
         if (annule) return
-        scene.add(gltf.scene)
-        const m = new THREE.AnimationMixer(gltf.scene)
+        // Chaque Kicéo a sa copie, pour pouvoir en afficher deux en même temps.
+        const modele = clone(gltf.scene)
+        scene.add(modele)
+        const m = new THREE.AnimationMixer(modele)
         mixer = m
         let enCours: THREE.AnimationAction | undefined
         let avant = performance.now()
@@ -82,7 +92,13 @@ export default function Kiceo({ animation, className, fixe = false, enPause = fa
         const dessiner = () => {
           const t = performance.now()
           // Après un passage en arrière-plan, on évite de sauter d'un coup toute l'animation.
-          m.update(Math.min(0.1, (t - avant) / 1000))
+          const musique = horlogeRef.current?.()
+          if (musique != null && enCours) {
+            // Calé sur la musique, il ne prend pas de retard même si l'image saccade.
+            const duree = enCours.getClip().duration
+            enCours.time = ((musique % duree) + duree) % duree
+            m.update(0)
+          } else m.update(Math.min(0.1, (t - avant) / 1000))
           avant = t
           controles.update()
           rendu.render(scene, camera)

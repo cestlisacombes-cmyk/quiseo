@@ -7,6 +7,7 @@ import Chargement from './ecrans/Chargement'
 import Copains from './ecrans/Copains'
 import Galerie from './ecrans/Galerie'
 import Ouverture from './ecrans/Ouverture'
+import Gangnam from './fete/Gangnam'
 import { chargerCorps } from './gestes/corps'
 import { chargerGestes } from './gestes/detection'
 import { chargerKiceo } from './kiceo/modele'
@@ -40,35 +41,45 @@ export default function App() {
     setEcran({ nom: 'chargement', vers: 'camera', pret, texte: 'Kicéo réveille la caméra...' })
   }
 
-  switch (ecran.nom) {
-    case 'ouverture':
-      return (
-        <Ouverture
-          onOuvrir={() => setEcran({ nom: 'chargement', vers: 'accueil', pret: kiceoPret })}
-        />
-      )
-    case 'chargement':
-      return (
-        <Chargement
-          key={ecran.vers}
-          pret={ecran.pret}
-          texte={ecran.texte}
-          onFini={() => setEcran({ nom: ecran.vers })}
-        />
-      )
-    case 'accueil':
-      return (
-        <Accueil
-          onCommencer={commencer}
-          onGalerie={() => setEcran({ nom: 'galerie' })}
-          onCopains={() => setEcran({ nom: 'copains' })}
-        />
-      )
-    case 'camera':
-      return <Camera onRetour={accueil} />
-    case 'copains':
-      return <Copains onRetour={accueil} />
-    case 'galerie':
-      return <Galerie onRetour={accueil} onCommencer={commencer} />
+  // La danse de Kicéo peut se lancer par-dessus n'importe quel écran.
+  return (
+    <>
+      {afficher()}
+      <Gangnam />
+    </>
+  )
+
+  function afficher() {
+    switch (ecran.nom) {
+      case 'ouverture':
+        return (
+          <Ouverture
+            onOuvrir={() => setEcran({ nom: 'chargement', vers: 'accueil', pret: kiceoPret })}
+          />
+        )
+      case 'chargement':
+        return (
+          <Chargement
+            key={ecran.vers}
+            pret={ecran.pret}
+            texte={ecran.texte}
+            onFini={() => setEcran({ nom: ecran.vers })}
+          />
+        )
+      case 'accueil':
+        return (
+          <Accueil
+            onCommencer={commencer}
+            onGalerie={() => setEcran({ nom: 'galerie' })}
+            onCopains={() => setEcran({ nom: 'copains' })}
+          />
+        )
+      case 'camera':
+        return <Camera onRetour={accueil} />
+      case 'copains':
+        return <Copains onRetour={accueil} />
+      case 'galerie':
+        return <Galerie onRetour={accueil} onCommencer={commencer} />
+    }
   }
 }

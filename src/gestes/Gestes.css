@@ -21,6 +21,21 @@
     opacity 0.15s;
 }
 
+.coin-kiceo.au-centre {
+  right: auto;
+  bottom: auto;
+  left: 50%;
+  top: 50%;
+  width: min(86vw, 86dvh);
+  translate: -50% -40%;
+  transform: scale(0.3);
+  transform-origin: 50% 60%;
+}
+
+.coin-kiceo.au-centre.visible {
+  transform: none;
+}
+
 .coin-kiceo > div {
   width: 100%;
   height: 100%;
@@ -28,8 +43,9 @@
 
 .banniere {
   position: absolute;
-  top: 18%;
+  top: calc(96px + env(safe-area-inset-top));
   left: 50%;
+  z-index: 1;
   display: grid;
   justify-items: center;
   padding: 14px 40px 18px;

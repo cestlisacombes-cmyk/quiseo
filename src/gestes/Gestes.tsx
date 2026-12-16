@@ -15,10 +15,10 @@ import { fait67, mesurer67 } from './six7'
 const PAUSE_MS = 50
 /** Le ✌️ ne bouge pas, on peut le chercher moins souvent que les gestes qui bougent. */
 const PEACE_TOUS_LES = 3
-/** Temps pendant lequel la bannière du scuba reste affichée. */
+/** Temps pendant lequel la bannière reste affichée. */
 const BANNIERE_MS = 3500
-/** Si la musique ne se lance pas, Kicéo fait quand même le scuba un moment. */
-const SCUBA_SANS_MUSIQUE_MS = 6000
+/** Si la musique ne se lance pas, Kicéo fait quand même son geste un moment. */
+const SANS_MUSIQUE_MS = 6000
 
 const REGLAGE = new URLSearchParams(location.search).has('reglage')
 
@@ -26,7 +26,23 @@ export type Geste = 'peace' | '67' | 'scuba'
 
 const ANIMATIONS: Record<Geste, Animation> = { peace: 'Peace', '67': '67', scuba: 'Scuba' }
 
-type Scuba = { nom: string | null; fin: number }
+/** Les gestes qui lancent leur musique jusqu'au bout, avec Kicéo en grand au milieu. */
+type Fete = { geste: '67' | 'scuba'; nom: string | null; fin: number }
+
+const TEXTES = {
+  '67': {
+    titre: '67 !',
+    avecNom: (nom: string) => `${nom} lance un 67`,
+    sansNom: "C'est parti pour le 67",
+    pastille: '67 en cours',
+  },
+  scuba: {
+    titre: 'SCUBA !',
+    avecNom: (nom: string) => `${nom} lance le scuba`,
+    sansNom: "C'est parti pour le scuba",
+    pastille: 'Scuba en cours',
+  },
+}
 
 type Props = {
   videoRef: RefObject<HTMLVideoElement | null>
@@ -45,8 +61,8 @@ export default function Gestes({ videoRef, actifs, kiceoRef, nomDe }: Props) {
   // Quand Kicéo s'en va, il garde son dernier geste jusqu'à ce qu'on ne le voie plus.
   const [dernier, setDernier] = useState<Geste>('peace')
   if (geste && geste !== dernier) setDernier(geste)
-  const [scuba, setScuba] = useState<Scuba | null>(null)
-  const scubaRef = useRef<Scuba | null>(null)
+  const [fete, setFete] = useState<Fete | null>(null)
+  const feteRef = useRef<Fete | null>(null)
   const [banniere, setBanniere] = useState(false)
   const [mesures, setMesures] = useState('')
 
@@ -57,7 +73,7 @@ export default function Gestes({ videoRef, actifs, kiceoRef, nomDe }: Props) {
     const tenus = {
       peace: new Declencheur({ tenir: 400, relacher: 700 }),
       // Ces deux-là demandent déjà plusieurs allers-retours, pas besoin d'attendre en plus.
-      '67': new Declencheur({ tenir: 0, relacher: 800 }),
+      '67': new Declencheur({ tenir: 0, relacher: 300 }),
       scuba: new Declencheur({ tenir: 0, relacher: 300 }),
     }
     const avant = { peace: false, '67': false, scuba: false }
@@ -66,19 +82,18 @@ export default function Gestes({ videoRef, actifs, kiceoRef, nomDe }: Props) {
     let annule = false
     let minuteur = 0
 
-    const lancerScuba = async (nez: Point) => {
+    const lancer = async (geste: Fete['geste'], nez: Point) => {
       const debut = performance.now()
-      const nouveau = { nom: nomDe(nez), fin: debut + SCUBA_SANS_MUSIQUE_MS }
-      scubaRef.current = nouveau
-      setScuba(nouveau)
+      const nouvelle = { geste, nom: nomDe(nez), fin: debut + SANS_MUSIQUE_MS }
+      feteRef.current = nouvelle
+      setFete(nouvelle)
       setBanniere(true)
       arreterSon('peace')
-      arreterSon('67')
-      const duree = await jouerSon('scuba')
-      if (duree && scubaRef.current === nouveau) {
-        const avecMusique = { ...nouveau, fin: debut + duree * 1000 }
-        scubaRef.current = avecMusique
-        setScuba(avecMusique)
+      const duree = await jouerSon(geste, () => feteRef.current === nouvelle)
+      if (duree && feteRef.current === nouvelle) {
+        const avecMusique = { ...nouvelle, fin: debut + duree * 1000 }
+        feteRef.current = avecMusique
+        setFete(avecMusique)
       }
     }
 
@@ -96,30 +111,27 @@ export default function Gestes({ videoRef, actifs, kiceoRef, nomDe }: Props) {
         if (mains && tour++ % PEACE_TOUS_LES === 0) peaceVu = voitPeace(mains, video)
         const personnes = historique.voir(corps ? regarderCorps(corps, video) : [], t)
         const nezScuba = scubaActif ? personnes.map(faitScuba).find(Boolean) : null
+        const nez67 = six7 ? personnes.find(fait67)?.at(-1)?.nez : null
 
         const maintenant = {
           peace: tenus.peace.voir(peaceVu, t),
-          '67': tenus['67'].voir(six7 && personnes.some(fait67), t),
+          '67': tenus['67'].voir(!!nez67, t),
           scuba: tenus.scuba.voir(!!nezScuba, t),
         }
-        const enScuba = !!scubaRef.current && t < scubaRef.current.fin
-        if (scubaRef.current && !enScuba) {
-          scubaRef.current = null
-          setScuba(null)
+        const enFete = !!feteRef.current && t < feteRef.current.fin
+        if (feteRef.current && !enFete) {
+          feteRef.current = null
+          setFete(null)
         }
-        // Pendant la musique du scuba, les autres gestes ne coupent pas la fête.
-        if (maintenant.scuba && !avant.scuba && !enScuba) void lancerScuba(nezScuba!)
-        else if (!enScuba) {
-          if (maintenant.peace && !avant.peace) void jouerSon('peace')
-          if (maintenant['67'] && !avant['67']) void jouerSon('67')
+        // Pendant une musique, les autres gestes ne coupent pas la fête.
+        if (!enFete) {
+          if (maintenant.scuba && !avant.scuba) void lancer('scuba', nezScuba!)
+          else if (maintenant['67'] && !avant['67']) void lancer('67', nez67!)
+          else if (maintenant.peace && !avant.peace) void jouerSon('peace')
         }
         Object.assign(avant, maintenant)
 
-        setGeste((actuel) => {
-          if (scubaRef.current) return 'scuba'
-          if (actuel && actuel !== 'scuba' && maintenant[actuel]) return actuel
-          return maintenant.peace ? 'peace' : maintenant['67'] ? '67' : null
-        })
+        setGeste(feteRef.current?.geste ?? (maintenant.peace ? 'peace' : null))
 
         if (REGLAGE) {
           const m = personnes.map(mesurer67).find(Boolean)
@@ -144,7 +156,13 @@ export default function Gestes({ videoRef, actifs, kiceoRef, nomDe }: Props) {
   }, [videoRef, peace, six7, scubaActif, nomDe])
 
   // En quittant la caméra, la musique s'arrête aussi.
-  useEffect(() => () => arreterSon('scuba'), [])
+  useEffect(
+    () => () => {
+      arreterSon('scuba')
+      arreterSon('67')
+    },
+    [],
+  )
 
   useEffect(() => {
     if (!banniere) return
@@ -160,27 +178,34 @@ export default function Gestes({ videoRef, actifs, kiceoRef, nomDe }: Props) {
     }
   }, [geste, kiceoRef])
 
-  const arreterScuba = () => {
-    arreterSon('scuba')
-    scubaRef.current = null
-    setScuba(null)
+  const arreterFete = () => {
+    if (fete) arreterSon(fete.geste)
+    feteRef.current = null
+    setFete(null)
     setBanniere(false)
   }
+  const textes = fete && TEXTES[fete.geste]
+  // Le ✌️ reste discret dans le coin, le 67 et le scuba prennent toute la place.
+  const auCentre = (geste ?? dernier) !== 'peace'
 
   return (
     <>
-      <div ref={coinRef} className={`coin-kiceo ${geste ? 'visible' : ''}`} aria-hidden={!geste}>
+      <div
+        ref={coinRef}
+        className={`coin-kiceo ${auCentre ? 'au-centre' : ''} ${geste ? 'visible' : ''}`}
+        aria-hidden={!geste}
+      >
         <Kiceo animation={ANIMATIONS[geste ?? dernier]} fixe enPause={!geste} />
       </div>
-      {banniere && scuba && (
+      {banniere && fete && textes && (
         <div className="banniere" role="status">
-          <strong>SCUBA !</strong>
-          {scuba.nom ? `${scuba.nom} a lancé le scuba` : "C'est parti pour le scuba"}
+          <strong>{textes.titre}</strong>
+          {fete.nom ? textes.avecNom(fete.nom) : textes.sansNom}
         </div>
       )}
-      {scuba && (
-        <button type="button" className="pastille musique" onClick={arreterScuba}>
-          <Music aria-hidden="true" /> Scuba en cours <X aria-label="Arrêter la musique" />
+      {fete && textes && (
+        <button type="button" className="pastille musique" onClick={arreterFete}>
+          <Music aria-hidden="true" /> {textes.pastille} <X aria-label="Arrêter la musique" />
         </button>
       )}
       {REGLAGE && <p className="pastille mesures">{mesures}</p>}

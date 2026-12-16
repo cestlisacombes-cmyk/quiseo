@@ -44,15 +44,23 @@ On voit les cadres et les prénoms dessus, et on les retrouve toutes dans la Gal
 
 Le ✌️ se fait d'une main et il faut le tenir une petite demi-seconde. On entend notre son et Kicéo arrive en bas à droite. Il reste tant qu'on garde la pose.
 
-Pour le 67, il faut monter et descendre les deux mains chacune son tour devant soi. Kicéo fait le 67 aussi, tant qu'on continue.
+Pour le 67, il faut monter et descendre les deux mains chacune son tour devant soi.
 
-Pour le scuba, il faut se pincer le nez d'une main et faire des vagues avec l'autre bras. La musique se lance pour toute sa durée, avec une bannière qui dit qui l'a lancé si la personne est reconnue. On peut couper la musique en touchant "Scuba en cours".
+Pour le scuba, il faut se pincer le nez d'une main et faire des vagues avec l'autre bras.
+
+Le 67 et le scuba lancent leur musique jusqu'au bout. Kicéo arrive en grand au milieu de l'écran et une bannière dit qui a lancé le geste, par exemple "Lisa lance un 67", si la personne est reconnue. La musique s'affiche en bas à gauche et on peut la couper en la touchant.
 
 Si Kicéo est à l'écran quand on prend une photo, il est dessus. Le bouton Gestes permet de l'enlever des photos, ou de couper un geste.
 
 Le 67 et le scuba utilisent la position du corps, le ✌️ celle des mains. Les réglages sont en haut de `src/gestes/six7.ts` et `src/gestes/scuba.ts`. Avec `?reglage` dans l'adresse, on voit les chiffres du 67 en direct.
 
 Les sons sont dans `public/sons`. Pour en changer un, il suffit de remplacer le fichier en gardant son nom.
+
+## La danse cachée
+
+Ctrl + G lance Gangnam Style n'importe où dans l'appli. Kicéo arrive en grand au milieu de l'écran et danse sur la musique. Il fait le cheval avec les mains croisées, puis le lasso au-dessus de la tête, et ses jambes galopent en rythme. La danse s'arrête toute seule à la fin de la chanson, ou avec Échap ou Ctrl + G.
+
+La danse est calée sur le tempo du fichier `public/sons/gangnam_style.mp3`, qui est à 132 BPM. Si on change de fichier, il faut mettre le nouveau tempo et le premier temps en haut de `src/kiceo/gangnam.ts`.
 
 ## Ajouter un copain au générique
 
@@ -66,6 +74,7 @@ Les prénoms et les phrases sont dans `src/copains.ts`. Le nom à gauche doit ê
 - [x] Générique des copains
 - [x] Appareil photo avec retardateur et galerie
 - [x] Le signe du gang, le 67 et le scuba
+- [x] La danse cachée de Kicéo
 - [ ] Les autres gestes, comme le coucou et le coeur
 - [ ] Mini-jeux, en commençant par le morpion
 - [ ] Écran du score

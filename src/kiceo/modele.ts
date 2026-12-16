@@ -1,5 +1,6 @@
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { chemin } from '../chemin'
+import { ajouterGangnam } from './gangnam'
 import { ajouterPeace } from './peace'
 
 export type Animation =
@@ -13,6 +14,7 @@ export type Animation =
   | 'Scuba'
   | '67'
   | 'Peace'
+  | 'Gangnam'
 
 let modele: Promise<GLTF> | undefined
 
@@ -22,6 +24,7 @@ export function chargerKiceo() {
     .loadAsync(chemin('kiceo/Dino_peluche.glb'))
     .then((gltf) => {
       ajouterPeace(gltf)
+      ajouterGangnam(gltf)
       return gltf
     })
     .catch((e) => {
