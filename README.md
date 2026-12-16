@@ -56,6 +56,18 @@ Le 67 et le scuba utilisent la position du corps, le ✌️ celle des mains. Les
 
 Les sons sont dans `public/sons`. Pour en changer un, il suffit de remplacer le fichier en gardant son nom.
 
+## Les filtres
+
+Le bouton Filtres, à côté de Gestes, ouvre trois catégories. On prend un filtre par catégorie et on peut les mélanger.
+
+Les couleurs changent toute l'image. Il y a le noir et blanc, le bourré qui voit double et qui tangue, le coloré qui change de couleur tout le temps, le vieux film, le pop, le thermique et un filtre aux couleurs de Kicéo.
+
+Le visage rigolo déforme chaque visage trouvé par la caméra. On peut avoir des gros yeux, un gros nez, une grande bouche, un mini visage, une tête allongée, une tête d'alien ou un tourbillon.
+
+Dans la catégorie Kicéo, il peut s'accrocher à tes épaules pour te faire un câlin, ou te donner ses cornes, son nez et sa collerette. Le câlin se fait sur la personne la plus proche de la caméra.
+
+Les filtres sont aussi sur les photos. Les couleurs et les déformations passent par un petit shader WebGL dans `src/filtres/rendu.ts`, et les morceaux de Kicéo viennent directement de son modèle 3D.
+
 ## La danse cachée
 
 Ctrl + G lance Gangnam Style n'importe où dans l'appli. Kicéo arrive en grand au milieu de l'écran et danse sur la musique. Il fait le cheval avec les mains croisées, puis le lasso au-dessus de la tête, et ses jambes galopent en rythme. La danse s'arrête toute seule à la fin de la chanson, ou avec Échap ou Ctrl + G.
@@ -75,6 +87,7 @@ Les prénoms et les phrases sont dans `src/copains.ts`. Le nom à gauche doit ê
 - [x] Appareil photo avec retardateur et galerie
 - [x] Le signe du gang, le 67 et le scuba
 - [x] La danse cachée de Kicéo
+- [x] Les filtres
 - [ ] Les autres gestes, comme le coucou et le coeur
 - [ ] Mini-jeux, en commençant par le morpion
 - [ ] Écran du score

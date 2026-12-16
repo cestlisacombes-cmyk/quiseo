@@ -22,9 +22,25 @@ export function chargerDetecteur() {
   return detecteur
 }
 
+/**
+ * Un visage avec ses repères, dans l'ordre de MediaPipe : œil droit, œil gauche, bout du nez,
+ * bouche, oreille droite, oreille gauche.
+ */
+export type Visage = { boite: Boite; points: { x: number; y: number }[] }
+
 /** Les visages présents sur l'image, en pixels de la caméra et sans le miroir. */
-export function trouverVisages(d: FaceDetector, video: HTMLVideoElement): Boite[] {
-  return d.detectForVideo(video, performance.now()).detections.flatMap(({ boundingBox: b }) =>
-    b ? [{ x: b.originX, y: b.originY, l: b.width, h: b.height }] : [],
-  )
+export function trouverVisages(d: FaceDetector, video: HTMLVideoElement): Visage[] {
+  const { videoWidth: l, videoHeight: h } = video
+  return d
+    .detectForVideo(video, performance.now())
+    .detections.flatMap(({ boundingBox: b, keypoints }) =>
+      b
+        ? [
+            {
+              boite: { x: b.originX, y: b.originY, l: b.width, h: b.height },
+              points: keypoints.map((k) => ({ x: k.x * l, y: k.y * h })),
+            },
+          ]
+        : [],
+    )
 }

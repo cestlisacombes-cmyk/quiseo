@@ -2,6 +2,7 @@ import { Camera, SwitchCamera, Timer, X } from 'lucide-react'
 import { useEffect, useEffectEvent, useState, type RefObject } from 'react'
 import { dessinerCadres, type Cadre } from '../camera/cadres'
 import { partieVisible } from '../camera/geometrie'
+import type { Calque } from '../filtres/liste'
 import { bip, declic } from '../sons/notes'
 import { usePhotos } from './usePhotos'
 import Visionneuse from './Visionneuse'
@@ -9,13 +10,18 @@ import './AppareilPhoto.css'
 
 const RETARDS = [0, 3, 10]
 
-/** Photographie ce qu'on voit à l'écran, avec les cadres et Kicéo mais sans les boutons. */
-function photographier(
-  video: HTMLVideoElement,
-  miroir: boolean,
-  cadres: Cadre[],
-  kiceo: HTMLCanvasElement | null,
-) {
+/** Ce qu'on dessine sur la photo en plus de la vidéo. */
+type Dessus = {
+  cadres: Cadre[]
+  /** Kicéo des gestes, s'il est à l'écran et qu'on le veut sur les photos. */
+  kiceo: HTMLCanvasElement | null
+  /** L'image avec un filtre, à prendre à la place de la vidéo. */
+  filtre: HTMLCanvasElement | null
+  calques: Calque[]
+}
+
+/** Photographie ce qu'on voit à l'écran, avec les cadres, les filtres et Kicéo mais sans les boutons. */
+function photographier(video: HTMLVideoElement, miroir: boolean, { cadres, kiceo, filtre, calques }: Dessus) {
   const z = partieVisible(
     { l: video.videoWidth, h: video.videoHeight },
     { l: video.clientWidth, h: video.clientHeight },
@@ -29,9 +35,18 @@ function photographier(
     ctx.translate(canvas.width, 0)
     ctx.scale(-1, 1)
   }
-  ctx.drawImage(video, z.x, z.y, z.l, z.h, 0, 0, canvas.width, canvas.height)
+  // L'image filtrée a la même taille que la vidéo, on la découpe pareil.
+  ctx.drawImage(filtre ?? video, z.x, z.y, z.l, z.h, 0, 0, canvas.width, canvas.height)
   ctx.restore()
   const echelle = canvas.width / video.clientWidth
+  for (const c of calques) {
+    ctx.save()
+    ctx.scale(echelle, echelle)
+    ctx.translate(c.x + c.l * c.ox, c.y + c.h * c.oy)
+    ctx.rotate(c.angle)
+    ctx.drawImage(c.canvas, -c.l * c.ox, -c.h * c.oy, c.l, c.h)
+    ctx.restore()
+  }
   dessinerCadres(ctx, cadres, echelle)
   if (kiceo) {
     const { x, y, width, height } = kiceo.getBoundingClientRect()
@@ -48,6 +63,9 @@ type Props = {
   cadres: Cadre[]
   /** Kicéo quand il est à l'écran. Absent si on ne le veut pas sur les photos. */
   kiceoRef?: RefObject<HTMLCanvasElement | null>
+  /** L'image filtrée, quand un filtre change les couleurs ou les visages. */
+  filtreRef: RefObject<HTMLCanvasElement | null>
+  calquesRef: RefObject<Calque[]>
   /** Absent s'il n'y a qu'une caméra. */
   onRetourner?: () => void
 }
@@ -58,6 +76,8 @@ export default function AppareilPhoto({
   miroir,
   cadres,
   kiceoRef,
+  filtreRef,
+  calquesRef,
   onRetourner,
 }: Props) {
   const { photos, erreur, ajouter, supprimer } = usePhotos()
@@ -73,7 +93,12 @@ export default function AppareilPhoto({
     setFlash((n) => n + 1)
     declic()
     const noms = cadres.flatMap((c) => (c.texte && !c.inconnu ? [c.texte] : []))
-    const image = await photographier(video, miroir, cadres, kiceoRef?.current ?? null)
+    const image = await photographier(video, miroir, {
+      cadres,
+      kiceo: kiceoRef?.current ?? null,
+      filtre: filtreRef.current,
+      calques: calquesRef.current,
+    })
     await ajouter(image, [...new Set(noms)])
   }
 

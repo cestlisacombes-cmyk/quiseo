@@ -1,12 +1,15 @@
-import { ArrowLeft, Gamepad2, Hand } from 'lucide-react'
+import { ArrowLeft, Gamepad2, Hand, Sparkles } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { prenomDessous, type Cadre } from '../camera/cadres'
-import { chargerDetecteur, trouverVisages } from '../camera/detection'
+import { chargerDetecteur, trouverVisages, type Visage } from '../camera/detection'
 import { tete, versEcran, type Boite } from '../camera/geometrie'
 import { AGRANDISSEMENT, chargerReconnaissance, INCONNU } from '../camera/reconnaissance'
 import { Suivi } from '../camera/suivi'
 import { useCamera } from '../camera/useCamera'
 import { prenom } from '../copains'
+import Filtres from '../filtres/Filtres'
+import { SANS_FILTRE, type Calque, type Choix } from '../filtres/liste'
+import PanneauFiltres from '../filtres/PanneauFiltres'
 import Gestes from '../gestes/Gestes'
 import PanneauGestes from '../gestes/PanneauGestes'
 import AppareilPhoto from '../photos/AppareilPhoto'
@@ -69,7 +72,13 @@ export default function Camera({ onRetour }: { onRetour: () => void }) {
       .sort((a, b) => ecart(a.boite) - ecart(b.boite))
     return piste ? prenom(piste.nom!) : null
   }, [])
-  const [panneau, setPanneau] = useState(false)
+  const [panneau, setPanneau] = useState<'gestes' | 'filtres' | null>(null)
+  const [filtres, setFiltres] = useState<Choix>(SANS_FILTRE)
+  const visagesRef = useRef<{ visages: Visage[]; t: number }>({ visages: [], t: 0 })
+  const filtreRef = useRef<HTMLCanvasElement>(null)
+  const calquesRef = useRef<Calque[]>([])
+  const avecFiltre = Object.entries(filtres).some(([cle, v]) => v !== SANS_FILTRE[cle as keyof Choix])
+  const basculer = (nom: 'gestes' | 'filtres') => setPanneau(panneau === nom ? null : nom)
   const active = etat.nom === 'active'
 
   useEffect(() => {
@@ -90,7 +99,12 @@ export default function Camera({ onRetour }: { onRetour: () => void }) {
         image = requestAnimationFrame(boucle)
         if (video.currentTime === derniere || !video.videoWidth) return
         derniere = video.currentTime
-        suivi.avancer(trouverVisages(detecteur, video), performance.now())
+        const visages = trouverVisages(detecteur, video)
+        visagesRef.current = { visages, t: performance.now() }
+        suivi.avancer(
+          visages.map((v) => v.boite),
+          performance.now(),
+        )
         const taille = { l: video.videoWidth, h: video.videoHeight }
         const ecran = { l: video.clientWidth, h: video.clientHeight }
         setCadres(
@@ -152,6 +166,16 @@ export default function Camera({ onRetour }: { onRetour: () => void }) {
   return (
     <main className="camera">
       <video ref={videoRef} className={miroir ? 'miroir' : ''} playsInline muted />
+      {active && avecFiltre && (
+        <Filtres
+          videoRef={videoRef}
+          visagesRef={visagesRef}
+          miroir={miroir}
+          choix={filtres}
+          imageRef={filtreRef}
+          calquesRef={calquesRef}
+        />
+      )}
       {cadres.map((c) => (
         <Visage key={c.id} {...c} />
       ))}
@@ -168,15 +192,27 @@ export default function Camera({ onRetour }: { onRetour: () => void }) {
         <div className="actions">
           <button
             type="button"
-            className={panneau ? 'ouvert' : ''}
-            onClick={() => setPanneau(!panneau)}
-            aria-expanded={panneau}
+            className={panneau === 'gestes' ? 'ouvert' : ''}
+            onClick={() => basculer('gestes')}
+            aria-expanded={panneau === 'gestes'}
             aria-controls="panneau-gestes"
           >
             <span className="bouton-rond">
               <Hand aria-hidden="true" />
             </span>
             Gestes
+          </button>
+          <button
+            type="button"
+            className={panneau === 'filtres' || avecFiltre ? 'ouvert' : ''}
+            onClick={() => basculer('filtres')}
+            aria-expanded={panneau === 'filtres'}
+            aria-controls="panneau-filtres"
+          >
+            <span className="bouton-rond">
+              <Sparkles aria-hidden="true" />
+            </span>
+            Filtres
           </button>
           <button type="button" disabled title="Bientôt">
             <span className="bouton-rond">
@@ -210,9 +246,12 @@ export default function Camera({ onRetour }: { onRetour: () => void }) {
         miroir={miroir}
         cadres={cadres}
         kiceoRef={kiceoPhoto ? kiceoRef : undefined}
+        filtreRef={filtreRef}
+        calquesRef={calquesRef}
         onRetourner={etat.nom === 'active' && etat.reversible ? retourner : undefined}
       />
-      {panneau && (
+      {panneau === 'filtres' && <PanneauFiltres choix={filtres} onChoix={setFiltres} />}
+      {panneau === 'gestes' && (
         <PanneauGestes
           peace={peace}
           onPeace={setPeace}

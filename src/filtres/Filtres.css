@@ -1,0 +1,33 @@
+.camera .image-filtree {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.camera .image-filtree.miroir {
+  transform: scaleX(-1);
+}
+
+.cornes-kiceo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.calin-kiceo {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  pointer-events: none;
+  transform-origin: 50% 49%;
+}
+
+.calin-kiceo > div {
+  width: 100%;
+  height: 100%;
+}
