@@ -1,0 +1,138 @@
+.memory {
+  display: flex;
+  flex-direction: column;
+  max-width: 100%;
+  max-height: 100%;
+  padding: 16px 20px 20px;
+  border: 2px solid var(--bord);
+  border-radius: 28px;
+  background: var(--surface);
+}
+
+.memory h2 {
+  font-size: 26px;
+}
+
+.memory .compteur {
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: rgb(178 207 69 / 0.16);
+  color: var(--anis);
+  font-weight: 700;
+}
+
+/* 5 colonnes de 4 cartes, aussi grandes que l'écran le permet. */
+.plateau {
+  --colonnes: 5;
+  --lignes: 4;
+  display: grid;
+  grid-template-columns: repeat(var(--colonnes), 1fr);
+  gap: 10px;
+  width: min(100vw - 72px, 900px, (100dvh - 150px) * 0.75 * var(--colonnes) / var(--lignes));
+  margin: 0 auto;
+}
+
+.carte-memory {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  padding: 0;
+  border: 0;
+  background: none;
+  transform-style: preserve-3d;
+  transition: transform 0.35s;
+}
+
+.carte-memory.retournee {
+  transform: rotateY(180deg);
+}
+
+.carte-memory:disabled {
+  cursor: default;
+}
+
+.carte-memory > span {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 14px;
+  backface-visibility: hidden;
+}
+
+.carte-memory .dos {
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--bord);
+  background: var(--surface-haute);
+}
+
+.carte-memory:hover:not(:disabled) .dos {
+  border-color: var(--anis);
+}
+
+.carte-memory .dos img {
+  width: 45%;
+  opacity: 0.85;
+}
+
+.carte-memory .face {
+  transform: rotateY(180deg);
+}
+
+.carte-memory .face img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.carte-memory.trouvee .face {
+  box-shadow: 0 0 0 3px var(--anis);
+}
+
+.carte-memory .prenom {
+  position: absolute;
+  inset: auto 6px 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--anis);
+  color: var(--texte-sur-anis);
+  font: 600 14px var(--titre);
+}
+
+.memory .bravo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px 20px;
+  margin-top: 16px;
+  font: 600 20px var(--titre);
+}
+
+.memory .bravo .bouton-anis {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Sur un téléphone debout, 4 colonnes de 5 cartes. */
+@media (max-aspect-ratio: 1 / 1) {
+  .plateau {
+    --colonnes: 4;
+    --lignes: 5;
+  }
+}
+
+@media (max-width: 600px) {
+  .memory {
+    padding: 12px;
+  }
+
+  .plateau {
+    width: min(100vw - 56px, (100dvh - 130px) * 0.75 * var(--colonnes) / var(--lignes));
+    gap: 6px;
+  }
+
+  .carte-memory .prenom {
+    font-size: 11px;
+  }
+}

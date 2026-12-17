@@ -1,4 +1,4 @@
-import { Gamepad2, Images, Play, Users, type LucideIcon } from 'lucide-react'
+import { Images, PartyPopper, Play, Users, type LucideIcon } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { chargerCopains } from '../camera/copains'
 import Kiceo from '../kiceo/Kiceo'
@@ -35,7 +35,12 @@ function Bouton({ icone: Icone, titre, sousTitre, principal, onClick }: BoutonPr
   )
 }
 
-type Props = { onCommencer: () => void; onGalerie: () => void; onCopains: () => void }
+type Props = {
+  onCommencer: () => void
+  onGalerie: () => void
+  onCopains: () => void
+  onKiceo: () => void
+}
 
 export default function Accueil(props: Props) {
   const [base, setBase] = useState('')
@@ -73,7 +78,12 @@ export default function Accueil(props: Props) {
           sousTitre="Toutes les photos prises ensemble"
           onClick={props.onGalerie}
         />
-        <Bouton icone={Gamepad2} titre="Le score" sousTitre="Le score de chacun avec les mini-jeux" />
+        <Bouton
+          icone={PartyPopper}
+          titre="Kicéo"
+          sousTitre="En pétard Kicéo"
+          onClick={props.onKiceo}
+        />
         <Bouton
           icone={Users}
           titre="Les copains"

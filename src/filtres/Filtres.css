@@ -24,7 +24,7 @@
   left: 0;
   opacity: 0;
   pointer-events: none;
-  transform-origin: 50% 49%;
+  transition: opacity 0.3s;
 }
 
 .calin-kiceo > div {

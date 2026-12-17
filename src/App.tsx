@@ -5,9 +5,10 @@ import Accueil from './ecrans/Accueil'
 import Camera from './ecrans/Camera'
 import Chargement from './ecrans/Chargement'
 import Copains from './ecrans/Copains'
+import EnPetard from './ecrans/EnPetard'
 import Galerie from './ecrans/Galerie'
 import Ouverture from './ecrans/Ouverture'
-import Gangnam from './fete/Gangnam'
+import Fete from './fete/Fete'
 import { chargerCorps } from './gestes/corps'
 import { chargerGestes } from './gestes/detection'
 import { chargerKiceo } from './kiceo/modele'
@@ -21,6 +22,7 @@ type Ecran =
   | { nom: 'camera' }
   | { nom: 'copains' }
   | { nom: 'galerie' }
+  | { nom: 'kiceo' }
 
 export default function App() {
   const [ecran, setEcran] = useState<Ecran>({ nom: 'ouverture' })
@@ -41,11 +43,11 @@ export default function App() {
     setEcran({ nom: 'chargement', vers: 'camera', pret, texte: 'Kicéo réveille la caméra...' })
   }
 
-  // La danse de Kicéo peut se lancer par-dessus n'importe quel écran.
+  // Les danses de Kicéo peuvent se lancer par-dessus n'importe quel écran.
   return (
     <>
       {afficher()}
-      <Gangnam />
+      <Fete />
     </>
   )
 
@@ -72,12 +74,15 @@ export default function App() {
             onCommencer={commencer}
             onGalerie={() => setEcran({ nom: 'galerie' })}
             onCopains={() => setEcran({ nom: 'copains' })}
+            onKiceo={() => setEcran({ nom: 'kiceo' })}
           />
         )
       case 'camera':
         return <Camera onRetour={accueil} />
       case 'copains':
         return <Copains onRetour={accueil} />
+      case 'kiceo':
+        return <EnPetard onRetour={accueil} />
       case 'galerie':
         return <Galerie onRetour={accueil} onCommencer={commencer} />
     }

@@ -2,28 +2,28 @@ type Fiche = { prenom: string; phrase: string }
 
 /** La bande, dans l'ordre du générique. La clé est le nom utilisé dans copains.json. */
 export const BANDE: Record<string, Fiche> = {
-  kiceo: { prenom: 'Kicéo', phrase: 'Gros bébé' },
-  melanie: { prenom: 'Mélanie', phrase: 'Écrit beaucoup de lapus' },
-  lisa: { prenom: 'Lisa', phrase: 'Maman de Kicéo' },
+  kiceo: { prenom: 'Kicéo', phrase: 'Gros bébé officiel de Chipie Gang' },
+  melanie: { prenom: 'Mélanie', phrase: 'Professeure officielle de Chipie Gang' },
+  lisa: { prenom: 'Lisa', phrase: 'Kk officielle de Chipie Gang' },
   adrien: {
     prenom: 'Adrien',
-    phrase: "Carry les blind tests en donnant le nom + artiste + année + album d'une chanson",
+    phrase: 'Blind testeur officiel de Chipie Gang',
   },
   elouan: {
     prenom: 'Elouan',
-    phrase: 'Se balade en chaussures de sport trouées sans chaussettes',
+    phrase: 'Anti-chaussettes officiel de Chipie Gang',
   },
-  jeremie: { prenom: 'Jérémie', phrase: 'Fan absolu du produit à bulles' },
+  jeremie: { prenom: 'Jérémie', phrase: 'Fournisseur de produit à bulles officiel de Chipie Gang' },
   lucien: {
     prenom: 'Lucien',
-    phrase: 'Vole les téléphones pour faire des selfies (créateur de la pose ✌️😗)',
+    phrase: 'Créateur de la pose ✌️😗 officiel de Chipie Gang',
   },
-  victor: { prenom: 'Victor', phrase: 'Photographe officiel du groupe' },
+  victor: { prenom: 'Victor', phrase: 'Photographe officiel de Chipie Gang' },
   mael: {
     prenom: 'Maël',
-    phrase: "Intelligent mais a besoin qu'on lui explique les choses très longtemps",
+    phrase: 'Gingembreur officiel de Chipie Gang',
   },
-  evan: { prenom: 'Evan', phrase: 'Quasi-major de promo tous les semestres impairs' },
+  evan: { prenom: 'Evan', phrase: 'Codeur sur Geany officiel de Chipie Gang' },
 }
 
 /** Le prénom avec ses accents, à partir du nom de copains.json. */

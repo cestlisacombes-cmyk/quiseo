@@ -6,6 +6,7 @@ const FICHIERS = {
   '67': 'sons/sixseven.mp3',
   scuba: 'sons/scuba.mp3',
   gangnam: 'sons/gangnam_style.mp3',
+  gaou: 'sons/gaou.mp3',
 }
 export type Son = keyof typeof FICHIERS
 

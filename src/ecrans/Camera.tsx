@@ -12,6 +12,9 @@ import { SANS_FILTRE, type Calque, type Choix } from '../filtres/liste'
 import PanneauFiltres from '../filtres/PanneauFiltres'
 import Gestes from '../gestes/Gestes'
 import PanneauGestes from '../gestes/PanneauGestes'
+import ChoixJeu, { type Jeu } from '../jeux/ChoixJeu'
+import Memory from '../jeux/Memory'
+import QuiADit from '../jeux/QuiADit'
 import AppareilPhoto from '../photos/AppareilPhoto'
 import { useReglage } from '../reglages'
 import './Camera.css'
@@ -72,6 +75,15 @@ export default function Camera({ onRetour }: { onRetour: () => void }) {
       .sort((a, b) => ecart(a.boite) - ecart(b.boite))
     return piste ? prenom(piste.nom!) : null
   }, [])
+  // Les copains reconnus en ce moment, pour le mini-jeu.
+  const reconnusMaintenant = useCallback(() => {
+    const t = performance.now()
+    return (suiviRef.current?.pistes ?? [])
+      .filter((p) => t - p.vuLe < VISIBLE_MS && p.nom && p.nom !== INCONNU)
+      .map((p) => p.nom!)
+  }, [])
+  const [jeu, setJeu] = useState<Jeu | 'choix' | null>(null)
+  const fermerJeu = useCallback(() => setJeu(null), [])
   const [panneau, setPanneau] = useState<'gestes' | 'filtres' | null>(null)
   const [filtres, setFiltres] = useState<Choix>(SANS_FILTRE)
   const visagesRef = useRef<{ visages: Visage[]; t: number }>({ visages: [], t: 0 })
@@ -214,7 +226,15 @@ export default function Camera({ onRetour }: { onRetour: () => void }) {
             </span>
             Filtres
           </button>
-          <button type="button" disabled title="Bientôt">
+          <button
+            type="button"
+            className={jeu ? 'ouvert' : ''}
+            onClick={() => {
+              setJeu(jeu ? null : 'choix')
+              setPanneau(null)
+            }}
+            aria-haspopup="dialog"
+          >
             <span className="bouton-rond">
               <Gamepad2 aria-hidden="true" />
             </span>
@@ -263,7 +283,12 @@ export default function Camera({ onRetour }: { onRetour: () => void }) {
           onKiceoPhoto={setKiceoPhoto}
         />
       )}
-      {active && astuce && <p className="pastille astuce">{astuce}</p>}
+      {jeu === 'choix' && (
+        <ChoixJeu reconnaissance={active && reconnaissance === 'active'} onChoix={setJeu} onFermer={fermerJeu} />
+      )}
+      {active && jeu === 'qui-a-dit' && <QuiADit reconnus={reconnusMaintenant} onFermer={fermerJeu} />}
+      {jeu === 'memory' && <Memory onFermer={fermerJeu} />}
+      {active && astuce && !jeu && <p className="pastille astuce">{astuce}</p>}
       {REGLAGE && (
         <label className="pastille reglage">
           Agrandissement {agrandissement.toFixed(2)}

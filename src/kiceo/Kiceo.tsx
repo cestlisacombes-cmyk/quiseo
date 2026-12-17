@@ -93,12 +93,18 @@ export default function Kiceo(props: Props) {
           const t = performance.now()
           // Après un passage en arrière-plan, on évite de sauter d'un coup toute l'animation.
           const musique = horlogeRef.current?.()
+          // Le temps avance toujours, sinon le passage depuis l'animation d'avant ne finit jamais.
+          m.update(Math.min(0.1, (t - avant) / 1000))
           if (musique != null && enCours) {
             // Calé sur la musique, il ne prend pas de retard même si l'image saccade.
+            // L'horloge du son avance par petits sauts : on la rattrape en douceur, sinon il saccade.
             const duree = enCours.getClip().duration
-            enCours.time = ((musique % duree) + duree) % duree
+            const ecart = enCours.time - musique
+            const avance = ecart - Math.round(ecart / duree) * duree
+            const voulu = Math.abs(avance) > 0.2 ? musique : enCours.time - avance * 0.1
+            enCours.time = ((voulu % duree) + duree) % duree
             m.update(0)
-          } else m.update(Math.min(0.1, (t - avant) / 1000))
+          }
           avant = t
           controles.update()
           rendu.render(scene, camera)

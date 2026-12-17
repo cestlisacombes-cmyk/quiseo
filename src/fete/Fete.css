@@ -1,4 +1,4 @@
-.gangnam {
+.fete {
   position: fixed;
   inset: 0;
   z-index: 50;
@@ -6,15 +6,15 @@
   place-items: center;
   background: radial-gradient(circle at 50% 55%, rgb(178 207 69 / 0.28), rgb(20 24 15 / 0.97) 65%);
   backdrop-filter: blur(6px);
-  animation: gangnam-arrive 0.3s ease-out;
+  animation: fete-arrive 0.3s ease-out;
 }
 
-.gangnam .danseur {
+.fete .danseur {
   width: min(86vw, 82dvh);
   aspect-ratio: 1;
 }
 
-.titre-gangnam {
+.titre-fete {
   position: absolute;
   top: calc(28px + env(safe-area-inset-top));
   margin: 0;
@@ -23,18 +23,18 @@
   transform: rotate(-3deg);
 }
 
-.gangnam .pastille {
+.fete .pastille {
   position: absolute;
   bottom: 32px;
 }
 
-.gangnam .arreter {
+.fete .arreter {
   position: absolute;
   top: calc(24px + env(safe-area-inset-top));
   right: 24px;
 }
 
-@keyframes gangnam-arrive {
+@keyframes fete-arrive {
   from {
     opacity: 0;
   }

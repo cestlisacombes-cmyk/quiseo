@@ -1,0 +1,91 @@
+.fond-jeu {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgb(20 24 15 / 0.7);
+  backdrop-filter: blur(4px);
+}
+
+.choix-jeu {
+  width: min(560px, 100%);
+  padding: 20px 22px 24px;
+  border: 2px solid var(--bord);
+  border-radius: 28px;
+  background: var(--surface);
+}
+
+.choix-jeu header,
+.memory header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.choix-jeu h2 {
+  font-size: 26px;
+}
+
+.fond-jeu .fermer {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--surface-haute);
+}
+
+.tuiles-jeux {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+}
+
+.tuile-jeu {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 22px 16px;
+  border: 2px solid transparent;
+  border-radius: 22px;
+  background: var(--surface-haute);
+  text-align: center;
+}
+
+.tuile-jeu:hover:not(:disabled) {
+  border-color: var(--anis);
+}
+
+.tuile-jeu:disabled {
+  opacity: 0.55;
+}
+
+.tuile-jeu .icone {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: rgb(178 207 69 / 0.18);
+  color: var(--anis);
+}
+
+.tuile-jeu .icone svg {
+  width: 32px;
+  height: 32px;
+}
+
+.tuile-jeu strong {
+  font: 600 22px var(--titre);
+}
+
+.tuile-jeu > span:last-child {
+  color: var(--texte-doux);
+  font-size: 14px;
+}

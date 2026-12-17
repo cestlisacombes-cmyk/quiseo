@@ -18,15 +18,16 @@ export function ajouterAccroche({ scene, animations }: GLTF) {
   const { sin } = Math
   // Le bras gauche, le droit est le même en miroir.
   const bras = (segment: number, w: number): [number, number, number] =>
-    // Les bras montent vers les épaules, puis les mains retombent par-dessus.
-    segment === 1 ? [0.2, 0, 1.75 + 0.05 * sin(w)] : [0.1, 0, -0.32 - 0.03 * sin(w)]
+    // Les bras montent vers les épaules, passent derrière, puis les mains retombent par-dessus.
+    segment === 1 ? [-0.4, 0, 1.75 + 0.05 * sin(w)] : [0.1, 0, -0.32 - 0.03 * sin(w)]
   const miroir = ([x, y, z]: [number, number, number]): [number, number, number] => [x, -y, -z]
 
   animations.push(
     new THREE.AnimationClip('Accroche', DUREE, [
-      piste('corps', (w) => [0.06 * sin(w), 0, 0]),
-      // Il pose la tête contre la personne, comme pour un câlin.
-      piste('tete', (w) => [0.12, 0, 0.22 + 0.04 * sin(w)]),
+      // Il est de dos : on voit son dos et sa queue, il regarde la personne.
+      piste('corps', (w) => [-0.04 * sin(w), Math.PI, 0]),
+      // La tête penchée, le visage caché au creux de l'épaule, comme pour un câlin.
+      piste('tete', (w) => [0.2, 0.45, 0.55 + 0.04 * sin(w)]),
       ...[1, 2, 3, 4, 5].flatMap((s) => [
         piste(`bras_gauche_${s}`, (w) => bras(s, w)),
         piste(`bras_droit_${s}`, (w) => miroir(bras(s, w))),

@@ -1,0 +1,90 @@
+.en-petard {
+  display: flex;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.en-petard .retour {
+  position: absolute;
+  z-index: 1;
+  top: max(24px, env(safe-area-inset-top));
+  left: 24px;
+}
+
+/* Kicéo prend toute la place que l'onglet lui laisse. */
+.en-petard .scene {
+  flex: 1;
+  min-width: 0;
+  background: radial-gradient(ellipse at 50% 55%, rgb(178 207 69 / 0.16), transparent 62%);
+}
+
+.en-petard .onglet {
+  position: relative;
+  display: flex;
+  flex: none;
+}
+
+.en-petard .poignee {
+  position: absolute;
+  top: 50%;
+  right: 100%;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 88px;
+  padding: 0;
+  border: 2px solid var(--bord);
+  border-right: 0;
+  border-radius: 20px 0 0 20px;
+  background: var(--surface);
+  color: var(--anis);
+  transform: translateY(-50%);
+}
+
+.en-petard #animations {
+  width: 260px;
+  padding: 28px 16px;
+  overflow-y: auto;
+  border-left: 2px solid var(--bord);
+  background: var(--surface);
+}
+
+.en-petard h2 {
+  margin: 0 8px 14px;
+  color: var(--anis);
+  font-size: 24px;
+}
+
+.en-petard ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.en-petard ul button {
+  width: 100%;
+  padding: 12px 16px;
+  border: 2px solid transparent;
+  border-radius: 16px;
+  background: var(--surface-haute);
+  font: 600 18px var(--titre);
+  text-align: left;
+}
+
+.en-petard ul button:hover {
+  border-color: var(--bord);
+}
+
+.en-petard ul button[aria-pressed='true'] {
+  border-color: var(--anis);
+  background: var(--anis);
+  color: var(--texte-sur-anis);
+}
+
+@media (max-width: 600px) {
+  .en-petard #animations {
+    width: 200px;
+  }
+}
